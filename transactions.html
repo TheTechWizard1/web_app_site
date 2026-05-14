@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Транзакции — БюджетПро</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
+</head>
+<body>
+
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💰</span>
+      <span class="logo-text">БюджетПро</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Дашборд</span>
+      </a>
+      <a href="transactions.html" class="nav-item active">
+        <span class="nav-icon">📋</span>
+        <span>Транзакции</span>
+      </a>
+      <a href="categories.html" class="nav-item">
+        <span class="nav-icon">🏷️</span>
+        <span>Категории</span>
+      </a>
+      <a href="goals.html" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        <span>Цели</span>
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Тёмная тема</span>
+      </button>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        <span>Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Транзакции</h1>
+        <p class="page-subtitle" id="txCount">0 записей</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="importBtn">⬆️ Импорт</button>
+        <button class="btn btn-ghost" id="exportBtn">⬇️ Экспорт</button>
+        <button class="btn btn-primary" id="openModalBtn">+ Добавить транзакцию</button>
+        <input type="file" id="csvFileInput" accept=".csv" style="display:none" />
+      </div>
+    </header>
+
+    <section class="panel filters-panel">
+      <div class="filters-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="form-input search-input" id="searchInput" placeholder="Поиск по комментарию..." />
+        </div>
+        <select class="form-input filter-select" id="filterType">
+          <option value="all">Все типы</option>
+          <option value="expense">Расходы</option>
+          <option value="income">Доходы</option>
+        </select>
+        <select class="form-input filter-select" id="filterCategory">
+          <option value="all">Все категории</option>
+        </select>
+        <select class="form-input filter-select" id="filterPeriod">
+          <option value="all">Всё время</option>
+          <option value="today">Сегодня</option>
+          <option value="week">Эта неделя</option>
+          <option value="month">Этот месяц</option>
+          <option value="year">Этот год</option>
+        </select>
+        <div class="amount-range-wrap">
+          <input type="number" class="form-input" id="filterAmountMin" placeholder="От ₽" min="0" />
+          <span class="amount-sep">—</span>
+          <input type="number" class="form-input" id="filterAmountMax" placeholder="До ₽" min="0" />
+        </div>
+        <button class="btn btn-ghost" id="clearFilters">Сбросить</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="tx-table" id="txTable">
+          <thead>
+            <tr>
+              <th class="sortable sort-desc" data-col="date">Дата <span class="sort-icon"></span></th>
+              <th>Категория</th>
+              <th>Комментарий</th>
+              <th>Тип</th>
+              <th class="text-right sortable" data-col="amount">Сумма <span class="sort-icon"></span></th>
+              <th class="text-right">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="txEmpty" style="display:none;">
+          <span class="empty-icon">🔎</span>
+          <p>Транзакции не найдены.<br>Попробуйте изменить фильтры.</p>
+        </div>
+      </div>
+      <div class="table-footer" id="tableFooter">
+        <span class="footer-label">Итого по фильтру:</span>
+        <span class="footer-income">Доходы: <strong id="filterIncome">0 ₽</strong></span>
+        <span class="footer-expense">Расходы: <strong id="filterExpense">0 ₽</strong></span>
+        <span class="footer-net">Результат: <strong id="filterNet">0 ₽</strong></span>
+      </div>
+    </section>
+
+  </main>
+
+  <button class="fab-btn" id="fabBtn">+</button>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Добавить транзакцию</h3>
+        <button class="modal-close" id="closeModalBtn">✕</button>
+      </div>
+      <div class="tab-group">
+        <button class="tab-btn active" data-type="expense">Расход</button>
+        <button class="tab-btn" data-type="income">Доход</button>
+      </div>
+      <form class="modal-form" id="transactionForm">
+        <input type="hidden" id="txType" value="expense" />
+        <input type="hidden" id="txEditId" value="" />
+        <div class="form-group">
+          <label class="form-label">Сумма (₽)</label>
+          <input type="number" class="form-input" id="txAmount" placeholder="0.00" min="0.01" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Категория</label>
+          <select class="form-input" id="txCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Дата</label>
+          <input type="date" class="form-input" id="txDate" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Комментарий</label>
+          <input type="text" class="form-input" id="txNote" placeholder="Необязательно" />
+        </div>
+        <div class="form-group">
+          <label class="form-checkbox-row">
+            <input type="checkbox" id="txRecurring" />
+            <span class="form-checkbox-label">🔁 Повторяющийся платёж</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Добавить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Удалить транзакцию?</h3>
+      </div>
+      <p class="confirm-text">Это действие нельзя отменить.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="cancelDelete">Отмена</button>
+        <button class="btn btn-danger" id="confirmDelete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/transactions.js"></script>
+</body>
+</html>

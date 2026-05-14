@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цели — БюджетПро</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
+</head>
+<body>
+
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💰</span>
+      <span class="logo-text">БюджетПро</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Дашборд</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <span class="nav-icon">📋</span>
+        <span>Транзакции</span>
+      </a>
+      <a href="categories.html" class="nav-item">
+        <span class="nav-icon">🏷️</span>
+        <span>Категории</span>
+      </a>
+      <a href="goals.html" class="nav-item active">
+        <span class="nav-icon">🎯</span>
+        <span>Цели</span>
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Тёмная тема</span>
+      </button>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        <span>Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Финансовые цели</h1>
+        <p class="page-subtitle">Ставьте цели и откладывайте на мечту</p>
+      </div>
+      <button class="btn btn-primary" id="openGoalModalBtn">+ Новая цель</button>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Активные цели</h2>
+      </div>
+      <div class="goals-grid" id="activeGoalsGrid">
+        <div class="empty-state">
+          <span class="empty-icon">🎯</span>
+          <p>Целей пока нет.<br>Добавьте свою первую цель!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="completedSection" style="display:none;">
+      <div class="panel-header">
+        <h2 class="panel-title">Достигнутые цели 🎉</h2>
+      </div>
+      <div class="goals-grid" id="completedGoalsGrid"></div>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="goalModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goalModalTitle">Новая цель</h3>
+        <button class="modal-close" id="closeGoalModalBtn">✕</button>
+      </div>
+      <form class="modal-form" id="goalForm">
+        <input type="hidden" id="goalEditId" value="" />
+        <div class="form-group">
+          <label class="form-label">Название цели</label>
+          <input type="text" class="form-input" id="goalName" placeholder="Например: Отпуск на море" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Иконка</label>
+          <div class="emoji-picker" id="goalEmojiPicker"></div>
+          <input type="hidden" id="goalEmoji" value="🎯" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Целевая сумма (₽)</label>
+          <input type="number" class="form-input" id="goalTarget" placeholder="100 000" min="1" step="1" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Уже накоплено (₽)</label>
+          <input type="number" class="form-input" id="goalCurrent" placeholder="0" min="0" step="1" value="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Дедлайн (необязательно)</label>
+          <input type="date" class="form-input" id="goalDeadline" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="goalSubmitBtn">Создать</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="depositModalOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Пополнить цель</h3>
+        <button class="modal-close" id="closeDepositModalBtn">✕</button>
+      </div>
+      <form class="modal-form" id="depositForm">
+        <input type="hidden" id="depositGoalId" value="" />
+        <div class="form-group">
+          <label class="form-label">Сумма (₽)</label>
+          <input type="number" class="form-input" id="depositAmount" placeholder="0" min="1" step="1" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Добавить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Удалить цель?</h3>
+      </div>
+      <p class="confirm-text">Это действие нельзя отменить.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="cancelDelete">Отмена</button>
+        <button class="btn btn-danger" id="confirmDelete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/goals.js"></script>
+</body>
+</html>

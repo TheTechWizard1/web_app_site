@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Категории — БюджетПро</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
+</head>
+<body>
+
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💰</span>
+      <span class="logo-text">БюджетПро</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Дашборд</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <span class="nav-icon">📋</span>
+        <span>Транзакции</span>
+      </a>
+      <a href="categories.html" class="nav-item active">
+        <span class="nav-icon">🏷️</span>
+        <span>Категории</span>
+      </a>
+      <a href="goals.html" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        <span>Цели</span>
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Тёмная тема</span>
+      </button>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        <span>Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Категории</h1>
+        <p class="page-subtitle">Управляйте категориями и лимитами бюджета</p>
+      </div>
+      <button class="btn btn-primary" id="openCatModalBtn">+ Новая категория</button>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Категории расходов</h2>
+      </div>
+      <div class="categories-grid" id="expenseCategoriesGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Категории доходов</h2>
+      </div>
+      <div class="categories-grid" id="incomeCategoriesGrid"></div>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="catModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="catModalTitle">Новая категория</h3>
+        <button class="modal-close" id="closeCatModalBtn">✕</button>
+      </div>
+      <form class="modal-form" id="categoryForm">
+        <input type="hidden" id="catEditId" value="" />
+        <div class="form-group">
+          <label class="form-label">Название</label>
+          <input type="text" class="form-input" id="catName" placeholder="Например: Кафе" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Тип</label>
+          <select class="form-input" id="catType">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Иконка</label>
+          <div class="emoji-picker" id="emojiPicker"></div>
+          <input type="hidden" id="catEmoji" value="🏷️" />
+        </div>
+        <div class="form-group" id="limitGroup">
+          <label class="form-label">Лимит в месяц (₽) — необязательно</label>
+          <input type="number" class="form-input" id="catLimit" placeholder="Без лимита" min="0" step="1" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="catSubmitBtn">Создать</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Удалить категорию?</h3>
+      </div>
+      <p class="confirm-text">Все транзакции этой категории останутся, но будут помечены как «Без категории».</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="cancelDelete">Отмена</button>
+        <button class="btn btn-danger" id="confirmDelete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/categories.js"></script>
+</body>
+</html>

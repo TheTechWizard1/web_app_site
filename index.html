@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>БюджетПро — Личные финансы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
+</head>
+<body>
+
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💰</span>
+      <span class="logo-text">БюджетПро</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item active">
+        <span class="nav-icon">📊</span>
+        <span>Дашборд</span>
+      </a>
+      <a href="transactions.html" class="nav-item">
+        <span class="nav-icon">📋</span>
+        <span>Транзакции</span>
+      </a>
+      <a href="categories.html" class="nav-item">
+        <span class="nav-icon">🏷️</span>
+        <span>Категории</span>
+      </a>
+      <a href="goals.html" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        <span>Цели</span>
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Тёмная тема</span>
+      </button>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        <span>Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Дашборд</h1>
+        <p class="page-subtitle" id="currentDate"></p>
+      </div>
+      <button class="btn btn-primary" id="openModalBtn">+ Добавить транзакцию</button>
+    </header>
+
+    <section class="cards-grid">
+      <div class="card card-balance">
+        <div class="card-icon">💳</div>
+        <div class="card-label">Текущий баланс</div>
+        <div class="card-value" id="totalBalance"><span class="skeleton skeleton-md"></span></div>
+        <div class="card-trend" id="balanceTrend"></div>
+      </div>
+      <div class="card card-income">
+        <div class="card-icon">📈</div>
+        <div class="card-label">Доходы за месяц</div>
+        <div class="card-value" id="monthIncome"><span class="skeleton skeleton-md"></span></div>
+        <div class="card-sub" id="incomeTrend">↑ Поступления</div>
+      </div>
+      <div class="card card-expense">
+        <div class="card-icon">📉</div>
+        <div class="card-label">Расходы за месяц</div>
+        <div class="card-value" id="monthExpense"><span class="skeleton skeleton-md"></span></div>
+        <div class="card-sub" id="expenseTrend">↓ Списания</div>
+      </div>
+      <div class="card card-savings">
+        <div class="card-icon">🏦</div>
+        <div class="card-label">Сэкономлено</div>
+        <div class="card-value" id="monthSavings"><span class="skeleton skeleton-md"></span></div>
+        <div class="card-sub" id="savingsPercent">0% от доходов</div>
+      </div>
+    </section>
+
+    <section class="panel today-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Сегодня</h2>
+        <span class="page-subtitle" id="todayDateLabel"></span>
+      </div>
+      <div class="today-grid">
+        <div class="today-card">
+          <div class="today-label">Потрачено</div>
+          <div class="today-value expense" id="todayExpense">0 ₽</div>
+          <div class="today-count" id="todayExpenseCount">0 операций</div>
+        </div>
+        <div class="today-card">
+          <div class="today-label">Получено</div>
+          <div class="today-value income" id="todayIncome">0 ₽</div>
+          <div class="today-count" id="todayIncomeCount">0 операций</div>
+        </div>
+        <div class="today-card">
+          <div class="today-label">Баланс дня</div>
+          <div class="today-value" id="todayNet">0 ₽</div>
+          <div class="today-count" id="todayTotal">0 операций</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="content-row">
+      <section class="panel chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Расходы по категориям</h2>
+          <select class="select-small" id="chartPeriod">
+            <option value="month">Этот месяц</option>
+            <option value="all">Всё время</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <canvas id="donutChart" width="200" height="200"></canvas>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+        <div class="no-data-msg" id="chartNoData">Нет данных для отображения</div>
+      </section>
+
+      <section class="panel recent-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Последние транзакции</h2>
+          <a href="transactions.html" class="link-all">Все →</a>
+        </div>
+        <div class="transaction-list" id="recentList">
+          <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p>Транзакций пока нет.<br>Добавьте первую!</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Доходы и расходы по месяцам</h2>
+        <div class="bar-legend">
+          <span class="bar-legend-dot income"></span> Доходы &nbsp;
+          <span class="bar-legend-dot expense"></span> Расходы
+        </div>
+      </div>
+      <div class="bar-chart-container">
+        <canvas id="barChart"></canvas>
+        <div class="no-data-msg" id="barChartNoData">Нет данных для отображения</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Бюджет по категориям</h2>
+        <a href="categories.html" class="link-all">Настроить →</a>
+      </div>
+      <div class="budget-grid" id="budgetGrid"></div>
+    </section>
+
+  </main>
+
+  <button class="fab-btn" id="fabBtn">+</button>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Добавить транзакцию</h3>
+        <button class="modal-close" id="closeModalBtn">✕</button>
+      </div>
+      <div class="tab-group">
+        <button class="tab-btn active" data-type="expense">Расход</button>
+        <button class="tab-btn" data-type="income">Доход</button>
+      </div>
+      <form class="modal-form" id="transactionForm">
+        <input type="hidden" id="txType" value="expense" />
+        <input type="hidden" id="txEditId" value="" />
+        <div class="form-group">
+          <label class="form-label">Сумма (₽)</label>
+          <input type="number" class="form-input" id="txAmount" placeholder="0.00" min="0.01" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Категория</label>
+          <select class="form-input" id="txCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Дата</label>
+          <input type="date" class="form-input" id="txDate" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Комментарий</label>
+          <input type="text" class="form-input" id="txNote" placeholder="Необязательно" />
+        </div>
+        <div class="form-group">
+          <label class="form-checkbox-row">
+            <input type="checkbox" id="txRecurring" />
+            <span class="form-checkbox-label">🔁 Повторяющийся платёж</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Добавить</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
